@@ -55,7 +55,7 @@ export function Arch({ color = colors.gold, style, className }: SvgProps) {
  * `toran-strand` CSS animation; the video passes `time` (seconds) instead and
  * the sway is computed, because CSS animations do not render frame-accurately.
  */
-export function Toran({ strands = 13, time, style, className }: { strands?: number; time?: number; style?: CSSProperties; className?: string }) {
+export function Toran({ strands = 13, time, style, className, flowers = [colors.marigold, colors.saffron] }: { strands?: number; time?: number; style?: CSSProperties; className?: string; flowers?: [string, string] }) {
   const width = 600;
   const gap = width / (strands - 1);
   return (
@@ -74,7 +74,7 @@ export function Toran({ strands = 13, time, style, className }: { strands?: numb
           >
             <path d={`M${x} 6 V${20 + beads * 15}`} stroke={colors.leaf} strokeWidth="1" />
             {Array.from({ length: beads }, (_, b) => (
-              <circle key={b} cx={x} cy={18 + b * 15} r="7" fill={b % 2 ? colors.saffron : colors.marigold} />
+              <circle key={b} cx={x} cy={18 + b * 15} r="7" fill={flowers[b % 2]} stroke="rgba(90,30,10,.35)" strokeWidth="0.6" />
             ))}
             <path d={`M${x} ${14 + beads * 15} q-7 12 0 24 q7 -12 0 -24Z`} fill={colors.leaf} />
           </g>

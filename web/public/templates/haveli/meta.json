@@ -1,0 +1,57 @@
+{
+ "street-a": {
+  "w": 3413,
+  "h": 1920
+ },
+ "street-b": {
+  "w": 3413,
+  "h": 1920
+ },
+ "elephant": {
+  "w": 1288,
+  "h": 985,
+  "alpha_from": "file"
+ },
+ "man": {
+  "w": 708,
+  "h": 976,
+  "alpha_from": "key"
+ },
+ "woman": {
+  "w": 774,
+  "h": 1482,
+  "alpha_from": "file"
+ },
+ "musicians": {
+  "w": 1021,
+  "h": 793,
+  "alpha_from": "file"
+ },
+ "wreath": {
+  "w": 994,
+  "h": 972,
+  "alpha_from": "file"
+ },
+ "frame": {
+  "w": 946,
+  "h": 1480,
+  "alpha_from": "key",
+  "opening": [
+   215,
+   326,
+   731,
+   1240
+  ]
+ },
+ "scroll": {
+  "w": 920,
+  "h": 1466,
+  "alpha_from": "key",
+  "inner": [
+   187,
+   119,
+   731,
+   1266
+  ]
+ }
+}

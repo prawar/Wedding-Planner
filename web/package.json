@@ -8,11 +8,12 @@
     "start": "next start -H 127.0.0.1",
     "lint": "eslint",
     "video:studio": "remotion studio src/remotion/index.ts",
-    "video:render": "remotion render src/remotion/index.ts Mangalam out/mangalam.mp4 --crf=24"
+    "video:render": "remotion render src/remotion/index.ts Haveli out/haveli.mp4 --crf=23"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/great-vibes": "^5.3.0",
     "@fontsource/mukta": "^5.3.0",
     "@fontsource/playfair-display": "^5.3.0",
     "@fontsource/tiro-devanagari-hindi": "^5.3.0",
