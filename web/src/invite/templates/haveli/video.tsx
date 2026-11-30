@@ -38,6 +38,7 @@ function slotXs(count: number) {
 }
 
 const GROUND = 1715; // where feet stand
+const WALL_BASE = 1655; // seated figures sit back against the wall, behind the elephant's path
 
 // Scroll (920x1466 artwork, blank centre measured at [187,119]–[731,1266])
 const SCROLL = { scale: 0.66, top: 600, w: 920, h: 1466, inner: [187, 119, 731, 1266] as const, tassel: 1385 };
@@ -69,26 +70,26 @@ function buildTimeline(invite: Invite) {
     f += dur;
     keys.push({ f, x, y, z, ex });
   };
-  const parked = (x: number) => x - 690; // elephant waits just left of a close-up
+  const parked = (x: number) => x + 700; // the elephant walks on and waits just past a close-up
 
   key(0, 560, 960, 1, -520);
-  key(T.introPan, introX, 960, 1, introX - 560);
+  key(T.introPan, introX, 960, 1, introX - 300);
   key(T.scrollZoom, introX, SCROLL_CAM.y, SCROLL_CAM.z, parked(introX));
   const introScroll = { x: introX, unrollAt: f - 30, textAt: f + 8 };
   key(T.scrollHold, introX, SCROLL_CAM.y, SCROLL_CAM.z + 0.06, parked(introX));
 
   const events = invite.events.map((event, i) => {
     const x = slots[i + 1];
-    key(T.pan, x, 960, 1, x - 600);
-    key(T.zoomIn, x, WINDOW_CAM.y, WINDOW_CAM.z, x - 640);
+    key(T.pan, x, 960, 1, x - 310);
+    key(T.zoomIn, x, WINDOW_CAM.y, WINDOW_CAM.z, x - 240);
     const start = f;
-    key(T.scene, x, WINDOW_CAM.y - 14, WINDOW_CAM.z * 1.07, x - 640);
+    key(T.scene, x, WINDOW_CAM.y - 14, WINDOW_CAM.z * 1.07, x + 120);
     const end = f;
-    key(T.zoomOut, x, 960, 1, x - 560);
+    key(T.zoomOut, x, 960, 1, x + 260);
     return { event, x, start, end };
   });
 
-  key(T.pan, closingX, 960, 1, closingX - 620);
+  key(T.pan, closingX, 960, 1, closingX - 330);
   key(T.scrollZoom, closingX, SCROLL_CAM.y, SCROLL_CAM.z, parked(closingX));
   const closingScroll = { x: closingX, unrollAt: f - 30, textAt: f + 8 };
   key(T.closingHold, closingX, SCROLL_CAM.y, SCROLL_CAM.z + 0.05, parked(closingX));
@@ -99,6 +100,9 @@ function buildTimeline(invite: Invite) {
 }
 
 export const haveliDuration = (invite: Invite) => buildTimeline(invite).duration;
+
+/** When each event's scene is on screen, for interactive overlays on the website. */
+export const haveliEventWindows = (invite: Invite) => buildTimeline(invite).events.map(({ event, start, end }) => ({ event, start, end }));
 
 const inOut = Easing.inOut(Easing.cubic);
 const out = Easing.bezier(0.16, 1, 0.3, 1);
@@ -211,13 +215,34 @@ function Pillar({ x }: { x: number }) {
   );
 }
 
+// Elephant artwork split into a body and four legs (see scripts/process-art.py).
+const ELEPHANT = { w: 1288, h: 985, legTop: 680, legH: 305, legs: [[60, 195], [330, 155], [590, 180], [850, 202]] as const };
+
 function Elephant({ x, speed, frame }: { x: number; speed: number; frame: number }) {
   const s = 0.58;
-  const walking = Math.min(1, Math.abs(speed) / 6);
-  const bob = Math.sin(frame * 0.42) * 9 * walking;
-  const tilt = Math.sin(frame * 0.21) * 1.3 * walking + Math.sin(frame * 0.05) * 0.4;
+  const walking = Math.min(1, Math.abs(speed) / 5);
+  const step = frame * 0.3;
+  const bob = Math.abs(Math.sin(step)) * -8 * walking;
+  const tilt = Math.sin(step) * 0.9 * walking + Math.sin(frame * 0.05) * 0.35;
   return (
-    <WImg src={art("elephant.webp")} x={x - (1288 * s) / 2} y={GROUND - 985 * s + bob} w={1288 * s} h={985 * s} style={{ transformOrigin: "50% 100%", transform: `rotate(${tilt}deg)`, filter: "drop-shadow(0 18px 14px rgba(90,50,0,.35))" }} />
+    <WGroup x={x - (ELEPHANT.w * s) / 2} y={GROUND - ELEPHANT.h * s} w={ELEPHANT.w * s} h={ELEPHANT.h * s}>
+      <div style={{ position: "absolute", inset: 0, transformOrigin: "50% 100%", transform: `translateY(${bob}px) rotate(${tilt}deg)`, filter: "drop-shadow(0 18px 14px rgba(90,50,0,.35))" }}>
+        {/* Legs swing from the hip in diagonal pairs; the body is drawn over the joints. */}
+        {ELEPHANT.legs.map(([lx, lw], i) => {
+          const phase = step + (i % 2 ? Math.PI : 0);
+          const swing = Math.sin(phase) * 9 * walking;
+          const lift = Math.max(0, Math.cos(phase)) * -10 * walking;
+          return (
+            <Img
+              key={i}
+              src={art(`elephant-leg${i}.webp`)}
+              style={{ position: "absolute", left: lx * s, top: ELEPHANT.legTop * s, width: lw * s, height: ELEPHANT.legH * s, transformOrigin: "50% 22%", transform: `translateY(${lift}px) rotate(${swing}deg)` }}
+            />
+          );
+        })}
+        <Img src={art("elephant-body.webp")} style={{ position: "absolute", left: 0, top: 0, width: ELEPHANT.w * s, height: ELEPHANT.h * s }} />
+      </div>
+    </WGroup>
   );
 }
 
@@ -283,13 +308,14 @@ const Rule = () => <div style={{ width: 120, height: 1, background: "#B0843A", m
 
 // ---- Screen-space layers ------------------------------------------------
 
-const sceneFor = (kind: InviteEvent["kind"]) => (({ mehendi: "mehendi", haldi: "haldi", sangeet: "sangeet", wedding: "wedding", reception: "sangeet", other: "mehendi" }) as const)[kind];
+const sceneFor = (kind: InviteEvent["kind"]) => (({ mehendi: "mehendi", haldi: "haldi", sangeet: "sangeet", wedding: "wedding", reception: "reception", other: "mehendi" }) as const)[kind];
 
 const sceneInk = {
   mehendi: { title: "#B0185A", body: "#5A2340", glow: "rgba(255,255,255,.85)" },
   haldi: { title: "#B5561A", body: "#6A3A12", glow: "rgba(255,250,225,.9)" },
   sangeet: { title: "#F6DFA6", body: "#FFF4DC", glow: "rgba(8,12,40,.9)" },
   wedding: { title: "#F8E3B0", body: "#FFF6E2", glow: "rgba(4,24,40,.9)" },
+  reception: { title: "#FBE3C4", body: "#FFF6EC", glow: "rgba(50,14,50,.9)" },
 } as const;
 
 function EventCaption({ event, start, end, lang }: { event: InviteEvent; start: number; end: number; lang: Lang }) {
@@ -429,6 +455,7 @@ export function HaveliVideo({ invite, lang }: HaveliVideoProps) {
   const bride = invite.bride.name[lang].split(" ")[0];
   const groom = invite.groom.name[lang].split(" ")[0];
   const nameSize = lang === "hi" ? 50 : 66;
+  const lastEvent = tl.events[tl.events.length - 1];
 
   return (
     <AbsoluteFill style={{ background: "#D9A650", overflow: "hidden" }}>
@@ -437,7 +464,7 @@ export function HaveliVideo({ invite, lang }: HaveliVideoProps) {
       <AbsoluteFill style={{ overflow: "hidden", }}>
         <Street tiles={tl.tiles} />
 
-        <WImg src={art("musicians.webp")} x={1790} y={GROUND - 300 - Math.abs(Math.sin(frame * 0.2)) * 5} w={400} h={(400 * 793) / 1021} />
+        <WImg src={art("musicians.webp")} x={1830} y={WALL_BASE - 264 - Math.abs(Math.sin(frame * 0.2)) * 4} w={340} h={(340 * 793) / 1021} />
 
         {tl.events.map(({ event, x }) => (
           <WindowScene key={event.id} x={x} event={event} />
@@ -474,12 +501,26 @@ export function HaveliVideo({ invite, lang }: HaveliVideoProps) {
 
         <WImg src={art("woman.webp")} x={tl.closingScroll.x + 185} y={GROUND - 1482 * 0.46} w={774 * 0.46} h={1482 * 0.46} style={{ transform: `scaleX(-1) rotate(${Math.sin(frame * 0.07) * 0.7}deg)`, transformOrigin: "50% 100%", filter: "drop-shadow(0 14px 12px rgba(90,50,0,.35))" }} />
 
+        {/* Street life between the stops */}
+        <WImg src={art("peacock.webp")} x={tl.slots[1] + 560} y={WALL_BASE - 300 + Math.sin(frame * 0.09) * 3} w={296} h={300} style={{ transformOrigin: "70% 100%", transform: `rotate(${Math.sin(frame * 0.05) * 1.5}deg)` }} />
+        {tl.events.length >= 3 && (
+          <WImg src={art("flowerseller.webp")} x={(tl.slots[2] + tl.slots[3]) / 2 - 190} y={WALL_BASE - 316 - Math.abs(Math.sin(frame * 0.11)) * 3} w={330} h={316} />
+        )}
+        <WImg
+          src={art("potwoman.webp")}
+          x={(lastEvent.x + tl.closingScroll.x) / 2 - 420 + (frame - lastEvent.end) * 2.2}
+          y={GROUND - 640 + Math.abs(Math.sin(frame * 0.33)) * -7}
+          w={292}
+          h={640}
+          style={{ transformOrigin: "50% 100%", transform: `rotate(${Math.sin(frame * 0.165) * 1.6}deg)`, filter: "drop-shadow(0 12px 10px rgba(90,50,0,.3))" }}
+        />
+
         <Elephant x={ex} speed={speed} frame={frame} />
       </AbsoluteFill>
       </CamContext.Provider>
 
       {tl.events.map(({ event, start, end }) =>
-        ["sangeet", "wedding"].includes(sceneFor(event.kind)) ? <Twinkles key={event.id} start={start - 10} end={end + 8} /> : null,
+        ["sangeet", "wedding", "reception"].includes(sceneFor(event.kind)) ? <Twinkles key={event.id} start={start - 10} end={end + 8} /> : null,
       )}
       {tl.events.map(({ event, start, end }) => (
         <EventCaption key={event.id} event={event} start={start} end={end} lang={lang} />

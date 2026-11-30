@@ -4,11 +4,17 @@ import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/600.css";
 import "@fontsource/cormorant-garamond/600-italic.css";
 import "@fontsource/tiro-devanagari-hindi/400.css";
+import "@fontsource/great-vibes/400.css";
 import { sampleInvite } from "@/invite/sample";
+import { HaveliInvite } from "@/invite/templates/haveli/web";
 import { MangalamInvite } from "@/invite/templates/mangalam/web";
 
-// Until invites are stored in a database, only the sample exists.
-const invites = { [sampleInvite.slug]: sampleInvite };
+// Until invites are stored in a database, only the samples exist: the same
+// data shown in each template.
+const invites: Record<string, typeof sampleInvite> = {
+  sample: sampleInvite,
+  "sample-haveli": { ...sampleInvite, slug: "sample-haveli", templateId: "haveli" },
+};
 
 export function generateStaticParams() {
   return Object.keys(invites).map((slug) => ({ slug }));
@@ -26,5 +32,5 @@ export async function generateMetadata({ params }: PageProps<"/i/[slug]">): Prom
 export default async function InvitePage({ params }: PageProps<"/i/[slug]">) {
   const invite = invites[(await params).slug];
   if (!invite) notFound();
-  return <MangalamInvite invite={invite} />;
+  return invite.templateId === "haveli" ? <HaveliInvite invite={invite} /> : <MangalamInvite invite={invite} />;
 }

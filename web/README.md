@@ -29,19 +29,28 @@ npm run lint
 
 ## Invite templates
 
-One data shape (`src/invite/schema.ts`) feeds both outputs:
+One data shape (`src/invite/schema.ts`) feeds every template, in English and Hindi.
 
-- `src/invite/templates/mangalam/web.tsx` – scrolling invite, animated with GSAP
-- `src/invite/templates/mangalam/video.tsx` – 1080x1920, 30 fps video, animated per frame
-- `src/invite/templates/mangalam/motifs.tsx` – SVG artwork shared by both
+| Template | Website | Video |
+|---|---|---|
+| Haveli (illustrated street journey) | `/i/sample-haveli` | composition `Haveli` |
+| Mangalam (line-art, minimal) | `/i/sample` | composition `Mangalam` |
+
+Haveli lives in `src/invite/templates/haveli`:
+
+- `video.tsx` – the film: a camera travelling along a painted street, 1080x1920 at 30 fps
+- `web.tsx` – the website invite: the same film driven by scrolling, plus directions, countdown and RSVP
+- artwork in `public/templates/haveli` (AI-generated, original; sizes in `meta.json`)
+- `scripts/process-art.py` – turns raw generated images into backdrops and cut-outs
+- `scripts/make-music.py` – synthesises the background track from code
 
 ```bash
-npm run video:studio                                  # preview the video in a browser
-npm run video:render                                  # English, to out/mangalam.mp4
+npm run video:studio                                  # preview the videos in a browser
+npm run video:render                                  # Haveli, English, to out/haveli.mp4
 npm run video:render -- --props='{"lang":"hi"}'      # Hindi
 ```
 
-The video length grows with the number of events. It has no music yet.
+The video length grows with the number of events.
 
 Brand name, contact and prices are placeholders in `src/lib/site.ts`.
 Template entries in `src/lib/templates.ts` are placeholders until artwork exists.

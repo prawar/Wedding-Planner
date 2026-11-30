@@ -66,3 +66,28 @@ x0, x1 = span(row, cx); y0, y1 = span(col, cy)
 meta['frame']['opening'] = [int(x0), int(y0), int(x1), int(y1)]
 json.dump(meta, open(f'{out}/meta.json', 'w'), indent=1)
 print(json.dumps(meta))
+
+
+def split_elephant(out, cut=770, lift=90):
+    """Cut the elephant into a body and four legs so the legs can swing.
+
+    Each leg piece starts `lift` px above the cut line; that extra strip sits
+    behind the body and hides the joint while the leg rotates.
+    """
+    im = Image.open(f'{out}/elephant.webp').convert('RGBA')
+    a = np.array(im)
+    # Leg column ranges, measured on this artwork (tail tip and trunk excluded).
+    legs = [(60, 255), (330, 485), (590, 770), (850, 1052)]
+    body = a.copy()
+    pieces = []
+    for i, (x0, x1) in enumerate(legs):
+        piece = a[cut - lift:, x0:x1].copy()
+        Image.fromarray(piece, 'RGBA').save(f'{out}/elephant-leg{i}.webp', quality=92, method=6)
+        body[cut:, x0:x1, 3] = 0
+        pieces.append({'x': int(x0), 'y': cut - lift, 'w': int(x1 - x0), 'h': int(im.height - cut + lift)})
+    Image.fromarray(body, 'RGBA').save(f'{out}/elephant-body.webp', quality=92, method=6)
+    return {'w': im.width, 'h': im.height, 'cut': cut, 'lift': lift, 'legs': pieces}
+
+
+if __name__ == '__main__' and len(sys.argv) > 3 and sys.argv[3] == 'elephant':
+    print(json.dumps(split_elephant(out)))

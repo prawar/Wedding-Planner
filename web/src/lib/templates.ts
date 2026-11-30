@@ -10,10 +10,13 @@ export type InviteTemplate = {
   tint: string;
   /** Link to a live sample, for templates that are actually built. */
   previewHref?: string;
+  /** Cover image, for templates with real artwork. */
+  cover?: string;
 };
 
 // "Mangalam" is built; the rest are placeholders until their artwork exists.
 export const templates: InviteTemplate[] = [
+  { id: "haveli", name: "Haveli", style: "Royal", tradition: "Hindu", hasVideo: true, tint: "#e9b860", previewHref: "/i/sample-haveli", cover: "/templates/haveli/scene-wedding.jpg" },
   { id: "mangalam", name: "Mangalam", style: "Traditional", tradition: "Hindu", hasVideo: true, tint: "#f4ebda", previewHref: "/i/sample" },
   { id: "template-1", name: "Template 1", style: "Floral", tradition: "Hindu", hasVideo: true, tint: "#f7c9d8" },
   { id: "template-2", name: "Template 2", style: "Royal", tradition: "Hindu", hasVideo: true, tint: "#f2d58a" },

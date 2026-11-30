@@ -40,8 +40,8 @@ export function TemplateGallery() {
             id={t.id}
             className={cn("flex flex-col overflow-hidden rounded-[26px] border-2 border-plum", i % 2 === 1 && "sm:mt-10")}
           >
-            <div className="relative flex h-80 items-center justify-center text-sm font-semibold" style={{ background: t.tint }}>
-              Cover artwork
+            <div className="relative flex h-80 items-center justify-center text-sm font-semibold" style={{ background: t.cover ? `center / cover url(${t.cover})` : t.tint }}>
+              {!t.cover && "Cover artwork"}
               {t.hasVideo && <Badge className="absolute top-3 left-3 h-7 bg-plum px-3 text-[13px] font-bold text-white">Video</Badge>}
             </div>
             <div className="flex flex-col gap-2.5 p-4">

@@ -35,15 +35,15 @@ export function Hero() {
           <PillLink href="/templates" size="lg">
             Choose a template →
           </PillLink>
-          <PillLink href="/templates" size="lg" variant="outlineLight">
-            Watch a sample
+          <PillLink href="/i/sample-haveli" size="lg" variant="outlineLight">
+            See a sample invite
           </PillLink>
         </div>
       </div>
 
       <div data-anim="fan" className="flex h-[420px] items-end justify-center pt-14" aria-hidden="true">
-        <div className={cn(fanCard, "h-[330px] w-[190px] translate-y-[70px] -rotate-[14deg] bg-[#d9ccf0]")}>Template cover</div>
-        <div className={cn(fanCard, "h-[360px] w-[200px] translate-y-[34px] -rotate-[7deg] bg-[#cfe3dd]")}>Template cover</div>
+        <div className={cn(fanCard, "h-[330px] w-[190px] translate-y-[70px] -rotate-[14deg] bg-[url(/templates/haveli/scene-mehendi.jpg)] bg-cover bg-center")} />
+        <div className={cn(fanCard, "h-[360px] w-[200px] translate-y-[34px] -rotate-[7deg] bg-[url(/templates/haveli/scene-haldi.jpg)] bg-cover bg-center")} />
         <div className={cn(fanCard, "relative z-10 h-[400px] w-[220px] rounded-[28px] bg-rose")}>
           <span className="text-xs font-extrabold tracking-[2px]">LIVE DEMO</span>
           <span className="font-display text-3xl leading-[1.05] font-black">
@@ -52,11 +52,11 @@ export function Hero() {
             Aarav
           </span>
         </div>
-        <div className={cn(fanCard, "h-[360px] w-[200px] translate-y-[34px] rotate-[7deg] bg-[#f2d58a]")}>
+        <div className={cn(fanCard, "h-[360px] w-[200px] translate-y-[34px] rotate-[7deg] justify-end text-white bg-[url(/templates/haveli/scene-wedding.jpg)] bg-cover bg-center")}>
           <CirclePlay className="size-10" strokeWidth={1.6} />
           Video invite
         </div>
-        <div className={cn(fanCard, "h-[330px] w-[190px] translate-y-[70px] rotate-[14deg] bg-[#f4b9a6]")}>Template cover</div>
+        <div className={cn(fanCard, "h-[330px] w-[190px] translate-y-[70px] rotate-[14deg] bg-[url(/templates/haveli/scene-sangeet.jpg)] bg-cover bg-center")} />
       </div>
     </section>
   );
@@ -147,12 +147,12 @@ export function DesignsStrip() {
       <ul data-anim="strip" className="flex w-max gap-5.5 px-6 pb-24">
         {templates.map((t, i) => (
           <li key={t.id} className={cn("w-[250px] shrink-0", i % 2 === 1 && "mt-14")}>
-            <Link href={`/templates#${t.id}`} className="group flex flex-col gap-2.5">
+            <Link href={t.previewHref ?? `/templates#${t.id}`} className="group flex flex-col gap-2.5">
               <div
                 className="flex h-[400px] items-center justify-center rounded-[26px] text-sm font-bold text-plum transition-transform duration-300 group-hover:-translate-y-2 group-hover:rotate-1"
-                style={{ background: t.tint }}
+                style={{ background: t.cover ? `center / cover url(${t.cover})` : t.tint }}
               >
-                Cover artwork
+                {!t.cover && "Cover artwork"}
               </div>
               <div className="flex justify-between gap-2 font-bold">
                 <span>{t.name}</span>
