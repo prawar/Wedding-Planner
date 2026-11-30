@@ -53,7 +53,7 @@ export function TemplateGallery() {
                 {t.style} · {t.tradition}
               </p>
               <div className="flex gap-2">
-                <PillLink href={`/templates#${t.id}`} variant="outlineDark" className="h-[46px] flex-1 px-0">
+                <PillLink href={t.previewHref ?? `/templates#${t.id}`} variant="outlineDark" className="h-[46px] flex-1 px-0">
                   Preview
                 </PillLink>
                 <PillLink href={`/templates#${t.id}`} variant="magenta" className="h-[46px] flex-1 px-0">

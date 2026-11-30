@@ -8,10 +8,13 @@ export type InviteTemplate = {
   hasVideo: boolean;
   /** Placeholder cover colour until real artwork exists. */
   tint: string;
+  /** Link to a live sample, for templates that are actually built. */
+  previewHref?: string;
 };
 
-// Placeholder catalogue. Real templates replace these once artwork is ready.
+// "Mangalam" is built; the rest are placeholders until their artwork exists.
 export const templates: InviteTemplate[] = [
+  { id: "mangalam", name: "Mangalam", style: "Traditional", tradition: "Hindu", hasVideo: true, tint: "#f4ebda", previewHref: "/i/sample" },
   { id: "template-1", name: "Template 1", style: "Floral", tradition: "Hindu", hasVideo: true, tint: "#f7c9d8" },
   { id: "template-2", name: "Template 2", style: "Royal", tradition: "Hindu", hasVideo: true, tint: "#f2d58a" },
   { id: "template-3", name: "Template 3", style: "Minimal", tradition: "Any tradition", hasVideo: false, tint: "#cfe3dd" },

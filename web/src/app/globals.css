@@ -148,3 +148,23 @@
     animation: none;
   }
 }
+
+/* Marigold garland strands on invite templates sway from their top. */
+@keyframes toran-sway {
+  from {
+    transform: rotate(-2.6deg);
+  }
+  to {
+    transform: rotate(2.6deg);
+  }
+}
+.toran-strand {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: toran-sway 2.8s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toran-strand {
+    animation: none;
+  }
+}
